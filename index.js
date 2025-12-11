@@ -3,6 +3,7 @@ const messagesEl = document.getElementById("messages");
 const inputEl = document.getElementById("messageInput");
 const formEl = document.getElementById("composer");
 const paneEl = document.getElementById("messagePane");
+const renderedIds = new Set();
 
 // Tạo clientId cố định cho trình duyệt hiện tại
 let CLIENT_ID = localStorage.getItem("clientId");
@@ -70,6 +71,7 @@ function renderMessage(msg) {
   }
 
   messagesEl.appendChild(li);
+  if (msg.id) renderedIds.add(msg.id);
 }
 
 // Lắng nghe tin nhắn mới từ Firebase (chỉ hiển thị tin nhắn không phải của mình)
@@ -77,7 +79,7 @@ if (roomRef) {
   roomRef.on("child_added", (snapshot) => {
     const msg = snapshot.val();
     if (!msg) return;
-    if (msg.clientId === CLIENT_ID) return; // bỏ qua tin nhắn do mình gửi
+    if (msg.id && renderedIds.has(msg.id)) return;
     renderMessage(msg);
     paneEl.scrollTop = paneEl.scrollHeight;
   });
@@ -92,7 +94,7 @@ formEl.addEventListener("submit", (e) => {
   const msg = {
     id: crypto.randomUUID(),
     clientId: CLIENT_ID,
-    name: "Bạn",
+    name: "Anonymous",
     text,
     ts: Date.now(),
   };
