@@ -26,8 +26,7 @@ try {
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const ROOM_ID = "default";
-    // 2:
-    // roomRef = db.ref(`rooms/${ROOM_ID}/messages`);
+    roomRef = db.ref(`rooms/${ROOM_ID}/messages`);
   }
 } catch (e) {
   console.error("Firebase init error", e);
@@ -81,50 +80,43 @@ if (roomRef) {
     const msg = snapshot.val();
     if (!msg) return;
     if (msg.id && renderedIds.has(msg.id)) return;
-    // 3:
-    // renderMessage(msg);
+    renderMessage(msg);
     paneEl.scrollTop = paneEl.scrollHeight;
   });
 }
 // KHI BẤM NÚT GỬI/SUBMIT
 formEl.addEventListener("submit", (e) => {
   e.preventDefault();
-  // 1:
-  // const text = inputEl.value.trim(); // lấy dữ liệu từ ô input
-  // if (!text) return;
+  const text = inputEl.value.trim(); // lấy dữ liệu từ ô input
+  if (!text) return;
 
-  // 2:
   // Tạo đối tượng tin nhắn kèm thông tin nhận diện client
-  // const msg = {
-  //   id: crypto.randomUUID(),
-  //   clientId: CLIENT_ID,
-  //   name: "Anonymous",
-  //   text,
-  //   ts: Date.now(),
-  // };
+  const msg = {
+    id: crypto.randomUUID(),
+    clientId: CLIENT_ID,
+    name: "Anonymous",
+    text,
+    ts: Date.now(),
+  };
 
-  // 3:
   // Hiển thị ngay tin nhắn của mình
-  // renderMessage(msg);
+  renderMessage(msg);
   paneEl.scrollTop = paneEl.scrollHeight;
 
   // Gửi lên Firebase nếu đã cấu hình
   if (roomRef) {
-    // 2:
-    // roomRef.push(msg);
+    roomRef.push(msg);
   } else {
     console.warn("Chưa cấu hình Firebase, tin nhắn chỉ hiển thị cục bộ.");
   }
 
-  // 1:
   // Xoá dữ liệu trên ô input
-  // inputEl.value = "";
+  inputEl.value = "";
 });
 
-// 1:
-// inputEl.addEventListener("keydown", (e) => {
-//   if (e.key === "Enter" && !e.shiftKey) {
-//     e.preventDefault();
-//     formEl.requestSubmit();
-//   }
-// });
+inputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    formEl.requestSubmit();
+  }
+});
